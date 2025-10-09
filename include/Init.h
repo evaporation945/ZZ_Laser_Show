@@ -10,6 +10,16 @@
 #include "SD_MMC.h"
 #include <SPI.h>
 
+
+
+
+// drawNow模式下，振镜频率随着画的点数增多而增加，不会在点数较少时由于频率过高导致电流过大
+#define kppsTime_media 50 // 50 微秒
+#define kppsTime_draw_basic  // 50 微秒
+
+volatile unsigned long timeOld;
+volatile unsigned long timeStart;
+
 //SD卡引脚定义
 int8_t pin_clk = 10;  //SD卡时钟  CLK
 int8_t pin_cmd = 11;  //SD卡命令  CMD DI MOSI

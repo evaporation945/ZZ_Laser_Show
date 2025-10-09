@@ -2,7 +2,10 @@
 #define H_ILDAFILE_H
 #include <stdint.h> 
 #include <FS.h>
-// header是静态读取的，record是动态读取的
+
+#define buffer_frames_num 5 // ILDA缓存帧数
+#define MAX_RECORDS 1000  //固定每帧最大点数，超出部分会被拆分为下一帧
+
 typedef struct
 {
     char ILDA[4];
@@ -28,10 +31,19 @@ typedef struct
 
 typedef struct
 {
-    ILDA_Record_t *records;
+    ILDA_Record_t records[MAX_RECORDS];
     uint16_t number_records;
     bool isBuffered = false;
 } ILDA_Frame_t;
+
+typedef struct 
+{
+    ILDA_Frame_t frames[buffer_frames_num];
+    volatile int buffer_head = 0;
+    volatile int buffer_tail = 0;
+    volatile int buffer_count= 0;
+} ILDA_Buffer_t;
+
 
 class ILDAFile
 {
@@ -43,10 +55,8 @@ public:
     ~ILDAFile();
     bool read(fs::FS &fs, const char *fname);
     bool tickNextFrame();
-    ILDA_Frame_t *frames;
     volatile int file_frames;
     volatile int cur_frame;
-    volatile int cur_buffer;
 };
 
 #endif /* H_ILDAFILE_H */

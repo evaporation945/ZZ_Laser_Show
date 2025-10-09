@@ -1,60 +1,56 @@
-// #include "../include/ILDA.h"
-
-// ILDA_Header_t header;
-// File file;
+#include "../include/ILDA.h"
+ILDA_Header_t header;
+File file;
+ILDA_Buffer_t ILDA_Buffer;
 // unsigned long frameStart;
 
 // ILDAFile *ilda = new ILDAFile();
 // static const char *TAGILDA = "ILDA";
 
 
-// ILDAFile::ILDAFile()
-// {
-//   frames = NULL;
-//   file_frames = 0;
-//   cur_frame = 0;
-//   cur_buffer = 0;
-// }
+ILDAFile::ILDAFile()
+{  
+  file_frames = 0;
+  cur_frame = 0;
+}
 
-// ILDAFile::~ILDAFile()
-// {
-//   free(frames);
-// }
+ILDAFile::~ILDAFile()
+{
 
-// // 打印ILDA文件header信息
-// void ILDAFile::dump_header(const ILDA_Header_t &header)
-// {
-//   char tmp[100];
-//   strncpy(tmp, header.ILDA, 4);
-//   tmp[5] = '\0';
-//   ESP_LOGI(TAGILDA, "Header: %s", tmp);
-//   ESP_LOGI(TAGILDA, "Format Code: %d", header.format);
-//   strncpy(tmp, header.frame_name, 8);
-//   tmp[8] = '\0';
-//   ESP_LOGI(TAGILDA, "Frame Name: %s", tmp);
-//   strncpy(tmp, header.company_name, 8);
-//   tmp[8] = '\0';
-//   ESP_LOGI(TAGILDA, "Company Name: %s", tmp);
-//   ESP_LOGI(TAGILDA, "Number records: %d", header.records);
-//   ESP_LOGI(TAGILDA, "Number frames: %d", header.total_frames);
-// }
+}
 
-// // 读取ILDA文件header
-// bool ILDAFile::read(fs::FS &fs, const char *fname)
-// {
-//   file = fs.open(fname);
-//   if (!file)
-//   {
-//     return false;
-//   }
-//   file.read((uint8_t *)&header, sizeof(ILDA_Header_t));
-//   header.records = ntohs(header.records);
-//   header.total_frames = ntohs(header.total_frames);
-//   // dump_header(header);
-//   file_frames = header.total_frames;
-//   frameStart = file.position();
-//   return true;
-// }
+// 打印ILDA文件header信息
+void ILDAFile::dump_header(const ILDA_Header_t &header)
+{
+#ifdef ILDA_DEBUG
+    // 调试模式下输出详细信息
+    ESP_LOGI("ILDA", "ILDA[%.4s] Fmt:%u", header.ILDA, header.format);
+    ESP_LOGI("ILDA", "Frame: %.8s, Company: %.8s", 
+             header.frame_name, header.company_name);
+    ESP_LOGI("ILDA", "Records: %u, Frame %u/%u", 
+             header.records, header.frame_number, header.total_frames);
+#else
+    // 发布模式下简化输出或完全禁用
+    ESP_LOGD("ILDA", "Frame %u: %u records", header.frame_number, header.records);
+#endif
+}
+
+// 读取ILDA文件header
+bool ILDAFile::read(fs::FS &fs, const char *fname)
+{
+  file = fs.open(fname);
+  if (!file)
+  {
+    return false;
+  }
+  file.read((uint8_t *)&header, sizeof(ILDA_Header_t));
+  header.records = ntohs(header.records);
+  header.total_frames = ntohs(header.total_frames);
+  // dump_header(header);
+  file_frames = header.total_frames;
+  frameStart = file.position();
+  return true;
+}
 
 // // 缓存下一帧的内容
 // bool ILDAFile::tickNextFrame()
