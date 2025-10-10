@@ -1,5 +1,7 @@
 #include "../include/ILDA.h"
-ILDA_Header_t header;
+
+static const char* TAG = "IDLA";
+ILDA_Header_t header_cur;
 File file;
 ILDA_Buffer_t ILDA_Buffer;
 // unsigned long frameStart;
@@ -22,33 +24,28 @@ ILDAFile::~ILDAFile()
 // 打印ILDA文件header信息
 void ILDAFile::dump_header(const ILDA_Header_t &header)
 {
-#ifdef ILDA_DEBUG
-    // 调试模式下输出详细信息
-    ESP_LOGI("ILDA", "ILDA[%.4s] Fmt:%u", header.ILDA, header.format);
-    ESP_LOGI("ILDA", "Frame: %.8s, Company: %.8s", 
+    ESP_LOGI(TAG, "ILDA[%.4s] Fmt:%u", header.ILDA, header.format);
+    ESP_LOGI(TAG, "Frame: %.8s, Company: %.8s", 
              header.frame_name, header.company_name);
-    ESP_LOGI("ILDA", "Records: %u, Frame %u/%u", 
+    ESP_LOGI(TAG, "Records: %u, Frame %u/%u", 
              header.records, header.frame_number, header.total_frames);
-#else
-    // 发布模式下简化输出或完全禁用
-    ESP_LOGD("ILDA", "Frame %u: %u records", header.frame_number, header.records);
-#endif
+    ESP_LOGI(TAG, "Frame %u: %u records", header.frame_number, header.records);
 }
 
 // 读取ILDA文件header
-bool ILDAFile::read(fs::FS &fs, const char *fname)
+bool ILDAFile::read_head(fs::FS &fs, const char *fname)
 {
   file = fs.open(fname);
   if (!file)
   {
     return false;
   }
-  file.read((uint8_t *)&header, sizeof(ILDA_Header_t));
-  header.records = ntohs(header.records);
-  header.total_frames = ntohs(header.total_frames);
+  file.read((uint8_t *)&header_cur, sizeof(ILDA_Header_t));
+  header_cur.records = ntohs(header_cur.records);
+  header_cur.total_frames = ntohs(header_cur.total_frames);
   // dump_header(header);
-  file_frames = header.total_frames;
-  frameStart = file.position();
+  file_frames = header_cur.total_frames;
+
   return true;
 }
 

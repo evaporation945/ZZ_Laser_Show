@@ -3,19 +3,20 @@
 
 #include "main.h"
 #include <esp_task_wdt.h>
- #include <freertos/FreeRTOS.h>
- #include <freertos/task.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <Arduino.h>
 #include "FS.h"
 #include "SD_MMC.h"
 #include <SPI.h>
+#include <SD.h>
 
 
-
+#define communication_rate 115200 //串口通信波特率
 
 // drawNow模式下，振镜频率随着画的点数增多而增加，不会在点数较少时由于频率过高导致电流过大
 #define kppsTime_media 50 // 50 微秒
-#define kppsTime_draw_basic  // 50 微秒
+#define kppsTime_draw_basic 50 // 50 微秒
 
 volatile unsigned long timeOld;
 volatile unsigned long timeStart;

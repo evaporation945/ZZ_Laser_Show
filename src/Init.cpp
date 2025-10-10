@@ -1,10 +1,12 @@
 #include "Init.h"
 // 初始化操作
 // SPI, TF卡, LED
+static const char* TAG = "Init";
+
 void Main_init() 
 {
-  Serial.begin(115200);
-  Serial.print("System Init...\n");  
+  Serial.begin(communication_rate);
+  ESP_LOGI(TAG, "System Init...");   
   SPI_Init();
   TFcard_Init();
   LED_Init();
@@ -14,22 +16,23 @@ void Main_init()
 
 void SPI_Init(){
 
-  Serial.print("System Init...SPI\n");
+  ESP_LOGI(TAG, "System Init...SPI"); 
   
   void SPI_LED_Init() ;
   void SPI_Laser_Init() ;
 
-  Serial.print("System Init...SPI END\n");
+  ESP_LOGI(TAG, "System Init...SPI END"); 
+
 };
 void SPI_LED_Init() {
 
 SPIClass LED_SPI(FSPI);
-LED_SPI.begin(PIN_LED_CLK, PIN_LED_MISO, PIN_LED_MOSI, PIN_LED_CS);
-
+  LED_SPI.begin(PIN_LED_CLK, PIN_LED_MISO, PIN_LED_MOSI, PIN_LED_CS);
+  ESP_LOGD("Init", "LOG INIT");
 }
 void SPI_Laser_Init() {
 SPIClass Laser_SPI(HSPI);
-Laser_SPI.begin(PIN_LASER_CLK, PIN_LASER_MISO, PIN_LASER_MOSI, PIN_LASER_CS);
+  Laser_SPI.begin(PIN_LASER_CLK, PIN_LASER_MISO, PIN_LASER_MOSI, PIN_LASER_CS);
 
 }
 
@@ -74,12 +77,16 @@ void TFcard_Init(){
 };
 
 void I2C_Touch_Init(){
-  Serial.print("System Init...I2C Touch\n");  
+
+  ESP_LOGI(TAG, "System Init...I2C Touch");
+
 };
   
 void LED_Init(){
 
-  Serial.print("System Init...LED\n");  
+
+  ESP_LOGI(TAG, "System Init...LED"); 
+    
 
 };
 
@@ -89,7 +96,7 @@ void LED_BL_Init(){
   pinMode(PIN_NUM_LASER_G, OUTPUT);
   pinMode(PIN_NUM_LASER_B, OUTPUT);
 
-  Serial.print("LASER TEST START...LED\n"); 
+  ESP_LOGI(TAG, "LASER TEST START...LED");   
   digitalWrite(PIN_NUM_LASER_R, LOW); // 打开红色激光
   delay(1000);
   digitalWrite(PIN_NUM_LASER_G, LOW); // 打开绿色激光
@@ -99,7 +106,7 @@ void LED_BL_Init(){
   digitalWrite(PIN_NUM_LASER_R, HIGH); // 关闭红色激光
   digitalWrite(PIN_NUM_LASER_G, HIGH); // 关闭绿色激光
   digitalWrite(PIN_NUM_LASER_B, HIGH); // 关闭蓝色激光
-  Serial.print("LASER TEST END...LED\n");  
+  ESP_LOGI(TAG, "LASER TEST END...LED");  
 
 
 };

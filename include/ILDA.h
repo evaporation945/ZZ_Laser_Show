@@ -2,6 +2,7 @@
 #define H_ILDAFILE_H
 #include <stdint.h> 
 #include <FS.h>
+#include "main.h"
 
 #define buffer_frames_num 5 // ILDA缓存帧数
 #define MAX_RECORDS 1000  //固定每帧最大点数，超出部分会被拆分为下一帧
@@ -39,9 +40,12 @@ typedef struct
 typedef struct 
 {
     ILDA_Frame_t frames[buffer_frames_num];
-    volatile int buffer_head = 0;
-    volatile int buffer_tail = 0;
-    volatile int buffer_count= 0;
+    volatile int8_t buffer_head = 0;
+    volatile int8_t buffer_tail = 0;
+    volatile int8_t buffer_count= 0;
+    volatile int8_t Cur_point_num = 0;    //缓存帧的点数
+    volatile int8_t Cur_point_location = 0;  //缓存振的目前缓存到的位数
+    volatile bool Cur_ILDA_End = false;
 } ILDA_Buffer_t;
 
 
@@ -53,7 +57,8 @@ private:
 public:
     ILDAFile();
     ~ILDAFile();
-    bool read(fs::FS &fs, const char *fname);
+    bool read_head(fs::FS &fs, const char *fname);
+    bool data_buffer();
     bool tickNextFrame();
     volatile int file_frames;
     volatile int cur_frame;
