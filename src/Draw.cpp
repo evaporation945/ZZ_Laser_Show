@@ -14,9 +14,8 @@ while (1)
 void vTaskData_Rendering(void *pvParameters){
 
 while (1)
-  {    // 每隔一段时间喂狗
-    Serial.print("vTaskData_Rendering...\n") ;
-    vTaskDelay(pdMS_TO_TICKS(5000)); // 每5秒唤醒一次
+  {    //数据缓存
+
   }
 }
 
@@ -25,9 +24,10 @@ void vTaskSPI_Communication(void *pvParameters){
 
 
 while (1)
-  {    // 每隔一段时间喂狗
-    Serial.print("vTaskSPI_Communication...\n") ;
-    vTaskDelay(pdMS_TO_TICKS(5000)); // 每5秒唤醒一次
+  {    // DAC SPI通信
+
+
+    
   }
 }
 

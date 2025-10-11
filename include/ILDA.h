@@ -57,11 +57,18 @@ private:
 public:
     ILDAFile();
     ~ILDAFile();
-    bool read_head(fs::FS &fs, const char *fname);
+    bool open_file(const char *fname);
+    bool close_file();
+    bool read_head();
     bool data_buffer();
     bool tickNextFrame();
     volatile int file_frames;
     volatile int cur_frame;
 };
+
+
+extern FILE *file;
+extern ILDA_Buffer_t ILDA_Buffer;
+extern ILDA_Header_t header_cur;
 
 #endif /* H_ILDAFILE_H */

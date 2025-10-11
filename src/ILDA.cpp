@@ -1,5 +1,5 @@
-#include "../include/ILDA.h"
-
+#include "ILDA.h"
+#include "Init.h"
 static const char* TAG = "IDLA";
 ILDA_Header_t header_cur;
 File file;
@@ -23,7 +23,8 @@ ILDAFile::~ILDAFile()
 
 // 打印ILDA文件header信息
 void ILDAFile::dump_header(const ILDA_Header_t &header)
-{
+{   
+    file_frames = header.total_frames;
     ESP_LOGI(TAG, "ILDA[%.4s] Fmt:%u", header.ILDA, header.format);
     ESP_LOGI(TAG, "Frame: %.8s, Company: %.8s", 
              header.frame_name, header.company_name);
@@ -32,21 +33,112 @@ void ILDAFile::dump_header(const ILDA_Header_t &header)
     ESP_LOGI(TAG, "Frame %u: %u records", header.frame_number, header.records);
 }
 
-// 读取ILDA文件header
-bool ILDAFile::read_head(fs::FS &fs, const char *fname)
+// 打开ILDA文件
+bool open_file(const char *fname)
 {
-  file = fs.open(fname);
+  file = SD_MMC.open(fname);
+  
   if (!file)
   {
     return false;
   }
-  file.read((uint8_t *)&header_cur, sizeof(ILDA_Header_t));
-  header_cur.records = ntohs(header_cur.records);
-  header_cur.total_frames = ntohs(header_cur.total_frames);
-  // dump_header(header);
-  file_frames = header_cur.total_frames;
-
+  // file.read((uint8_t *)&header_cur, sizeof(ILDA_Header_t));
+  // header_cur.records = ntohs(header_cur.records);
+  // header_cur.total_frames = ntohs(header_cur.total_frames);
+  // // dump_header(header);
+  // file_frames = header_cur.total_frames;
   return true;
+}
+
+// 关闭文件
+bool close_file()
+{
+  file.close();
+  return true;
+}
+
+// 读取ILDA文件header
+bool ILDAFile::read_head()
+{
+  if (!file)
+  {
+    ESP_LOGE(TAG, "File not opened");
+    return false;
+  }
+  file.read((uint8_t *)&header_cur, sizeof(ILDA_Header_t));
+  header_cur.records = ntohs(header_cur.records); //当前帧数据点个数
+  header_cur.total_frames = ntohs(header_cur.total_frames); //总帧数
+  header_cur.frame_number = ntohs(header_cur.frame_number); //当前帧数
+  // dump_header(header);
+  //file_frames = header_cur.total_frames;
+  return true;
+}
+
+bool ILDAFile::data_buffer()
+{
+  if (!file)
+  {
+    ESP_LOGE(TAG, "File not opened");
+    return false;
+  }
+  if(ILDA_Buffer.frames[ILDA_Buffer.buffer_head].isBuffered == true){
+    ESP_LOGW(TAG, "This frame already buffered, skip buffering.");
+    return false;
+  }
+  ILDA_Buffer.Cur_point_num = header_cur.records;
+  ILDA_Buffer.Cur_point_location = 0;
+
+  if (header_cur.frame_number <= 0 || header_cur.frame_number > header_cur.total_frames)
+  {
+    ESP_LOGE(TAG, "Invalid frame number %d/%d", header_cur.frame_number, header_cur.total_frames);
+    return false;
+  }
+  else if (header_cur.frame_number == header_cur.total_frames)
+  {
+    ILDA_Buffer.Cur_ILDA_End = true;
+    ESP_LOGI(TAG, "This is the last frame.");
+  }
+  else{
+    ILDA_Buffer.Cur_ILDA_End = false;
+  }
+
+  // 读取records并进行字节序转化
+  for (int i = 0; i < header_cur.records; i++)//缓存当前帧的点数据
+  {
+    file.read((uint8_t *)(ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records + i), sizeof(ILDA_Record_t));
+    ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].x = ntohs(ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].x);
+    ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].y = ntohs(ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].y);
+    ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].z = ntohs(ILDA_Buffer.frames[ILDA_Buffer.buffer_head].records[i].z);
+  }
+  ILDA_Buffer.frames[ILDA_Buffer.buffer_head].isBuffered = true; // 缓存成功，把这一帧标记为buffered
+  return true;
+}
+
+bool ILDAFile::tickNextFrame()
+{
+  if (!file)
+  {
+    ESP_LOGE(TAG, "File not opened");
+    return false;
+  }
+
+  if (ILDA_Buffer.Cur_ILDA_End == true)
+  {
+    ESP_LOGI(TAG, "This is the last frame, no more data to buffer.");
+    ILDA_Buffer.Cur_ILDA_End = false; // 复位结束标志，准备下次循环
+    ILDAFile::close_file();
+    return false;
+  }
+  else
+  {
+    // 读取下一帧的header
+    ILDA_Buffer.buffer_head++;
+    ILDAFile::read_head();
+    if (ILDA_Buffer.buffer_head >= buffer_frames_num)
+    {
+      ILDA_Buffer.buffer_head = 0;
+    }  
+  }
 }
 
 // // 缓存下一帧的内容

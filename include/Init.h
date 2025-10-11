@@ -19,7 +19,7 @@
 #define kppsTime_draw_basic 50 // 50 微秒
 
 volatile unsigned long timeOld;
-volatile unsigned long timeStart;
+volatile unsigned long timeCur;
 
 //SD卡引脚定义
 int8_t pin_clk = 10;  //SD卡时钟  CLK
