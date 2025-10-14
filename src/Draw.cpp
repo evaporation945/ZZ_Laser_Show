@@ -15,23 +15,21 @@ void vTaskData_Rendering(void *pvParameters){
 
 while (1)
   {    //数据缓存
-
+    Serial.print("TaskData_Rendering...\n") ;
+    vTaskDelay(pdMS_TO_TICKS(5000)); // 每5秒唤醒一次
   }
 }
 
 
-void vTaskSPI_Communication(void *pvParameters){
+void vTaskLED_SPI_Communication(void *pvParameters){
 
 
 while (1)
-  {    // DAC SPI通信
+  {    // LED SPI通信
 
-
-    
+    Serial.print("TaskLED_SPI_Communication...\n") ;
+    vTaskDelay(pdMS_TO_TICKS(5000)); // 每5秒唤醒一次
   }
+
 }
-
-
-
-
 #endif  // 若未定义，则定义该宏

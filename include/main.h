@@ -1,5 +1,5 @@
 #ifndef __Main_H__   // 检查是否已定义过该宏
-#define __lvgl_ESP32_H__ 
+#define __Main_H__ 
 #include <string>
 #include <cstring>
 
@@ -25,10 +25,10 @@ void vTaskData_Rendering(void *pvParameters);
 void vTaskLED_SPI_Communication(void *pvParameters);
 //主任务 1.IDLA数据存写 2.SPI通信
 
-int old_time = 0;
-int cur_time = 0;
+extern int old_time;
+extern int cur_time;
 
-bool DrawNow_Flag = 0; // 0: media模式 1: DrawNow模式
+extern bool DrawNow_Flag; // 0: media模式 1: DrawNow模式
 
 
 

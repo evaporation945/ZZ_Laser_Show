@@ -67,7 +67,7 @@ public:
 };
 
 
-extern FILE *file;
+extern File file;
 extern ILDA_Buffer_t ILDA_Buffer;
 extern ILDA_Header_t header_cur;
 

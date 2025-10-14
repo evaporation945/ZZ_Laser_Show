@@ -18,16 +18,16 @@
 #define kppsTime_media 50 // 50 微秒
 #define kppsTime_draw_basic 50 // 50 微秒
 
-volatile unsigned long timeOld;
-volatile unsigned long timeCur;
+//extern volatile unsigned long timeOld;
+//extern volatile unsigned long timeCur;
 
 //SD卡引脚定义
-int8_t pin_clk = 10;  //SD卡时钟  CLK
-int8_t pin_cmd = 11;  //SD卡命令  CMD DI MOSI
-int8_t pin_d0 = 9;    //SD卡数据0  D0 MISO 
-int8_t pin_d1 = -1;   //SD卡数据1  D1 未连接
-int8_t pin_d2 = -1;   //SD卡数据2  D2 未连接
-int8_t pin_d3 = 12;   //SD卡数据3  CS
+#define pin_clk 10  //SD卡时钟  CLK
+#define pin_cmd 11  //SD卡命令  CMD DI MOSI
+#define pin_d0 9    //SD卡数据0  D0 MISO
+#define pin_d1 -1   //SD卡数据1  D1 未连接
+#define pin_d2 -1   //SD卡数据2  D2 未连接
+#define pin_d3 12   //SD卡数据3  CS
 
 
 

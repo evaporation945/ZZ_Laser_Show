@@ -3,6 +3,12 @@
 #include "Init.h"
 
 
+int old_time = 0;
+int cur_time = 0;
+
+bool DrawNow_Flag = 0; 
+
+
 void setup() {
   // Use a common baud for ESP32 serial output
 
