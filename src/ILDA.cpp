@@ -86,7 +86,7 @@ bool ILDAFile::data_buffer()
     return false;
   }
   ILDA_Buffer.Cur_point_num = header_cur.records;
-  ILDA_Buffer.Cur_point_location = 0;
+  //ILDA_Buffer.Cur_point_location = 0;
 
   if (header_cur.frame_number <= 0 || header_cur.frame_number > header_cur.total_frames)
   {
@@ -112,6 +112,8 @@ bool ILDAFile::data_buffer()
   }
   ILDA_Buffer.frames[ILDA_Buffer.buffer_head].isBuffered = true; // 缓存成功，把这一帧标记为buffered
   return true;
+  //此处没有对buffer-head进行加1处理，需要外部调用的时候自行判断是否当前存储标头是否接到了buffer-tail；
+  //以及buffer-head是否超过5了，需要从新从0开始计数
 }
 
 bool ILDAFile::tickNextFrame()
@@ -133,6 +135,20 @@ bool ILDAFile::tickNextFrame()
   {
     // 读取下一帧的header
     ILDA_Buffer.buffer_head++;
+    // if(ILDA_Buffer.buffer_head++>4)
+    // {
+    //   ILDA_Buffer.buffer_count = 0;  
+    //   if(ILDA_Buffer.buffer_tail = 0)
+    //   {
+    //     ILDA_Buffer.buffer_head = 4;
+
+    //   }
+    // }
+
+
+
+
+
     ILDAFile::read_head();
     if (ILDA_Buffer.buffer_head >= buffer_frames_num)
     {

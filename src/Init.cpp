@@ -24,14 +24,15 @@ void SPI_Init(){
   ESP_LOGI(TAG, "System Init...SPI END"); 
 
 };
-void SPI_LED_Init() {
 
-SPIClass LED_SPI(FSPI);
+void SPI_LED_Init() {
+  SPIClass LED_SPI(FSPI);
   LED_SPI.begin(PIN_LED_CLK, PIN_LED_MISO, PIN_LED_MOSI, PIN_LED_CS);
   ESP_LOGD("Init", "LOG INIT");
 }
+
 void SPI_Laser_Init() {
-SPIClass Laser_SPI(HSPI);
+  SPIClass Laser_SPI(HSPI);
   Laser_SPI.begin(PIN_LASER_CLK, PIN_LASER_MISO, PIN_LASER_MOSI, PIN_LASER_CS);
 
 }

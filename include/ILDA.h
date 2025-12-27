@@ -44,7 +44,7 @@ typedef struct
     volatile int8_t buffer_tail = 0;
     volatile int8_t buffer_count= 0;
     volatile int8_t Cur_point_num = 0;    //缓存帧的点数
-    volatile int8_t Cur_point_location = 0;  //缓存振的目前缓存到的位数
+    volatile int8_t Cur_point_location = 0;  //缓存帧的目前缓存到的位数
     volatile bool Cur_ILDA_End = false;
 } ILDA_Buffer_t;
 
